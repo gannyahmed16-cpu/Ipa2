@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>IPA Quiz</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#111111"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="A minimal IPA transcription quiz with a colour-coded word list (errors turn yellow, orange, red) — for English phonetics exam words. Pick a word group, transcribe each word with typewriter-style phonetic keys, check, retry without limit, and review missed words. Similar to practise-ipa.com.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff;--fg:#111;--mut:#777;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111;--fg:#eee;--mut:#999}}
+:root[data-theme="dark"]{--bg:#111;--fg:#eee;--mut:#999}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif;margin:0 auto;max-width:640px;padding:8px}
+h1{font-size:18px;margin:0 0 6px}
+select,button{font:inherit;color:var(--fg);background:var(--bg)}
+select{width:100%;padding:8px;border:1px solid var(--fg);border-radius:4px}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.btn{flex:1;min-width:80px;padding:6px 4px;font-size:14px;border:2px solid var(--fg);border-radius:8px;cursor:pointer}
+.btn:active{background:var(--fg);color:var(--bg)}
+#word{font-size:24px;font-weight:600;min-height:32px;margin:6px 0 0}
+#meta{color:var(--mut);font-size:14px}
+#ans{border:1px solid var(--fg);min-height:36px;padding:3px 8px;font-size:22px;font-family:"Charis SIL","Doulos SIL","Noto Sans",serif;word-break:break-all}
+#msg{min-height:20px;margin-top:2px}
+.keys{display:flex;flex-wrap:wrap;gap:5px 5px;margin:3px 0 6px}
+.k{width:36px;height:36px;border-radius:50%;border:2px solid var(--fg);box-shadow:0 3px 0 var(--fg);font-size:17px;font-family:"Charis SIL","Doulos SIL","Noto Sans",serif;cursor:pointer;padding:0;transition:transform .05s}
+.k:active{transform:translateY(3px);box-shadow:0 0 0 var(--fg)}
+.k.w{width:auto;min-width:36px;padding:0 8px;border-radius:20px}
+h2{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:8px 0 2px}
+#rev{margin-top:20px;border-top:1px solid var(--fg);padding-top:8px}
+#rl>div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--mut);padding:3px 0}
+.ipa{font-family:"Charis SIL","Doulos SIL","Noto Sans",serif}
+
+:root{--s:#d97706;--l:#2563eb;--d:#9333ea;--vk:#dc2626;--syl:#0d9488;--line:#ccc;--card:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--s:#fbbf24;--l:#60a5fa;--d:#c084fc;--vk:#f87171;--syl:#2dd4bf;--line:#333;--card:#1b1b1b}}
+:root[data-theme="dark"]{--s:#fbbf24;--l:#60a5fa;--d:#c084fc;--vk:#f87171;--syl:#2dd4bf;--line:#333;--card:#1b1b1b}
+.btn.on{background:var(--fg);color:var(--bg)}
+#word{border-radius:8px;padding:0 8px}
+.m1{background:#fde047;color:#111}.m2{background:#fb923c;color:#111}.m3{background:#ef4444;color:#fff}
+.m1 *,.m2 *,.m3 *{color:inherit!important}
+#rl>div{padding:3px 6px;border-radius:6px;margin-bottom:2px}
+.lgd{display:flex;gap:6px;margin:4px 0}.lgd span{border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600}
+#lq{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--fg);border-radius:4px;background:var(--bg);color:var(--fg);font:inherit;margin:6px 0}
+.part{margin:18px 0 4px;font-size:17px;font-weight:800;border-left:5px solid var(--syl);padding-left:8px}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}
+.card h2{font-size:15px;text-transform:none;letter-spacing:0;color:var(--fg);margin:0}
+.card p{margin:2px 0 8px;color:var(--mut);font-size:12.5px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.wd{border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.wd .t{display:block;font-size:16px}
+.wd .p{font:15px/1.3 "Charis SIL","Doulos SIL","Noto Sans",serif;word-break:break-word}
+.wd .y{color:var(--syl);font-size:13px;font-weight:600}
+.y b{text-decoration:underline;text-underline-offset:3px}.y em{color:var(--mut);font-style:normal;margin:0 1px}
+i{font-style:normal;font-weight:700}i.vs{color:var(--s)}i.vl{color:var(--l)}i.vd{color:var(--d)}i.vk{color:var(--vk)}
+</style></head><body>
+<h1>IPA Quiz <button id="mute" class="btn" style="flex:none;min-width:0;padding:2px 8px;font-size:12px;vertical-align:middle">Sound: on</button></h1>
+<div class="row"><button class="btn on" id="tq">Quiz</button><button class="btn" id="tl">Word list</button></div>
+<div class="lgd"><span class="m1">1 error</span><span class="m2">2 errors</span><span class="m3">3+ errors</span></div>
+<div id="qv"><select id="sec"></select>
+<div class="row"><button class="btn" id="next">Show the next word</button><button class="btn" id="say">Listen</button></div>
+<div id="word">&nbsp;</div><div id="meta"></div>
+<h2>Your transcription</h2>
+<div id="ans" class="ipa"></div><div id="msg"></div>
+<div class="row"><button class="btn" id="reset">Reset the answer</button><button class="btn" id="check">Check your answer</button><button class="btn" id="show">Show correct answer</button></div>
+<h2>Vowels</h2><div class="keys" id="kv"></div>
+<h2>Consonants</h2><div class="keys" id="kc"></div>
+<h2>Stress &amp; other</h2><div class="keys" id="ko"></div>
+<div id="rev"><h2>Review: missed words (<span id="rc">0</span>)</h2><div id="rl"></div><button class="btn" id="clr" style="margin-top:8px;flex:none">Clear review list</button></div></div>
+<div id="lv" style="display:none"><input id="lq" placeholder="Search a word…"><div id="lm"></div></div>
+<script>
+var S=String.fromCharCode(0x329);
+var SHEET=[
+["#","Part A · Words with stress"],
+["Two-syllable verbs & adjectives","Stress on the 1st syllable (2nd syllable weak, or ends in əʊ)","enter|ˈen.tə|en.ter;open|ˈəʊ.pən|o.pen;envy|ˈen.vi|en.vy;equal|ˈiː.kwəl|e.qual;follow|ˈfɒl.əʊ|fol.low;borrow|ˈbɒr.əʊ|bor.row;lovely|ˈlʌv.li|love.ly;even|ˈiː.vn̩|e.ven;hollow|ˈhɒl.əʊ|hol.low;honest|ˈɒn.ɪst|hon.est;perfect|ˈpɜː.fɪkt|per.fect;clamber|ˈklæm.bə|clam.ber;bellow|ˈbel.əʊ|bel.low;menace|ˈmen.əs|men.ace;sharpen|ˈʃɑː.pən|sharp.en;copy|ˈkɒ.pi|cop.y;conquer|ˈkɒŋ.kə|con.quer;polish|ˈpɒ.lɪʃ|pol.ish;major|ˈmeɪ.dʒə|ma.jor;yellow|ˈje.ləʊ|yel.low;early|ˈɜː.li|ear.ly;heavy|ˈhe.vi|heav.y"],
+["Two-syllable verbs & adjectives","Stress on the 2nd syllable (strong final syllable)","apply|əˈplaɪ|ap.ply;attract|əˈtrækt|at.tract;rotate|rəʊˈteɪt|ro.tate;arrive|əˈraɪv|ar.rive;assist|əˈsɪst|as.sist;maintain|meɪnˈteɪn|main.tain;divine|dɪˈvaɪn|di.vine;correct|kəˈrekt|cor.rect;alive|əˈlaɪv|a.live;protect|prəˈtekt|pro.tect;festoon|feˈstuːn|fes.toon;detest|dɪˈtest|de.test;deceive|dɪˈsiːv|de.ceive;collect|kəˈlekt|col.lect;pronounce|prəˈnaʊns|pro.nounce;object|əbˈdʒekt|ob.ject;record|rɪˈkɔːd|re.cord;depend|dɪˈpend|de.pend;complete|kəmˈpliːt|com.plete;alone|əˈləʊn|a.lone;below|bɪˈləʊ|be.low;sublime|səˈblaɪm|sub.lime;subtract|səbˈtrækt|sub.tract;receive|rɪˈsiːv|re.ceive"],
+["Two-syllable nouns","Stress on the 1st syllable","money|ˈmʌn.i|mon.ey;product|ˈprɒd.ʌkt|prod.uct;larynx|ˈlær.ɪŋks|lar.ynx;bishop|ˈbɪ.ʃəp|bish.op;aspect|ˈæs.pekt|as.pect;carpet|ˈkɑː.pɪt|car.pet;office|ˈɒ.fɪs|of.fice;dentist|ˈden.tɪst|den.tist;autumn|ˈɔː.təm|au.tumn;language|ˈlæŋ.gwɪdʒ|lan.guage;captain|ˈkæp.tɪn|cap.tain;paper|ˈpeɪ.pə|pa.per;jonquil|ˈdʒɒŋ.kwɪl|jon.quil;profit|ˈprɒ.fɪt|prof.it;father|ˈfɑː.ðə|fa.ther;camera|ˈkæm.rə|cam.ra;thinker|ˈθɪŋ.kə|think.er;input|ˈɪn.pʊt|in.put"],
+["Two-syllable nouns","Stress on the 2nd syllable (weak 1st + strong 2nd)","divan|dɪˈvæn|di.van;balloon|bəˈluːn|bal.loon;design|dɪˈzaɪn|de.sign;affair|əˈfeə|af.fair;defeat|dɪˈfiːt|de.feat;array|əˈreɪ|ar.ray;patrol|pəˈtrəʊl|pa.trol;career|kəˈrɪə|ca.reer;event|ɪˈvent|e.vent;apartment|əˈpɑːt.mənt|a.part.ment"],
+["Three-syllable verbs","Last syllable strong → stressed; weak → penultimate; all weak → 1st","entertain|ˌen.təˈteɪn|en.ter.tain;resurrect|ˌrez.əˈrekt|res.ur.rect;encounter|ɪŋˈkaʊn.tə|en.coun.ter;determine|dɪˈtɜː.mɪn|de.ter.mine;parody|ˈpær.ə.di|par.o.dy;monitor|ˈmɒn.ɪ.tə|mon.i.tor;abandon|əˈbæn.dən|a.ban.don;deliver|dɪˈlɪ.və|de.liv.er;interrupt|ˌɪn.təˈrʌpt|in.ter.rupt;elicit|ɪˈlɪ.sɪt|e.lic.it;commandeer|ˌkɒ.mənˈdɪə|com.man.deer;imagine|ɪˈmæ.dʒɪn|i.mag.ine;separate|ˈsep.ər.ət|sep.a.rate"],
+["Three-syllable nouns & adjectives","Stress on the 1st syllable unless it is weak; a strong final syllable is not usually stressed","quantity|ˈkwɒn.tə.ti|quan.ti.ty;custody|ˈkʌs.tə.di|cus.to.dy;emperor|ˈem.pər.ə|em.per.or;enmity|ˈen.mə.ti|en.mi.ty;mimosa|mɪˈməʊ.zə|mi.mo.sa;disaster|dɪˈzɑː.stə|di.sas.ter;potato|pəˈteɪ.təʊ|po.ta.to;synopsis|sɪˈnɒp.sɪs|syn.op.sis;intellect|ˈɪn.tə.lekt|in.tel.lect;marigold|ˈmær.ɪ.gəʊld|mar.i.gold;alkali|ˈæl.kə.laɪ|al.ka.li;stalactite|ˈstæl.ək.taɪt|stal.ac.tite;opportune|ˈɒp.ə.tjuːn|op.por.tune;insolent|ˈɪn.sə.lənt|in.so.lent;derelict|ˈder.ə.lɪkt|der.e.lict;anthropoid|ˈæn.θrə.pɔɪd|an.thro.poid;injury|ˈɪn.dʒər.i|in.ju.ry;connection|kəˈnek.ʃn̩|con.nec.tion;furniture|ˈfɜː.nɪ.tʃə|fur.ni.ture;disciple|dɪˈsaɪ.pl̩|dis.ci.ple;ambulance|ˈæm.bjə.ləns|am.bu.lance;cathedral|kəˈθiː.drəl|ca.the.dral;holocaust|ˈhɒ.lə.kɔːst|hol.o.caust;transistor|trænˈzɪ.stə|tran.sis.tor;accident|ˈæk.sɪ.dənt|ac.ci.dent;tomato|təˈmɑː.təʊ|to.ma.to;important|ɪmˈpɔː.tnt|im.por.tant;enormous|ɪˈnɔː.məs|e.nor.mous;decimal|ˈdes.ɪ.ml̩|dec.i.mal;abnormal|æbˈnɔː.ml̩|ab.nor.mal;fantastic|fænˈtæs.tɪk|fan.tas.tic;negative|ˈne.gə.tɪv|neg.a.tive;accurate|ˈæk.jə.rət|ac.cu.rate;unlikely|ʌnˈlaɪ.kli|un.like.ly;enemy|ˈen.ə.mi|en.e.my;capital|ˈkæp.ɪ.tl̩|cap.i.tal;carnation|kɑːˈneɪ.ʃn̩|car.na.tion;paradise|ˈpær.ə.daɪs|par.a.dise;elephant|ˈel.ɪ.fənt|el.e.phant;observer|əbˈzɜː.və|ob.serv.er;relation|rɪˈleɪ.ʃn̩|re.la.tion;influence|ˈɪn.flu.əns|in.flu.ence;herbicide|ˈhɜː.bɪ.saɪd|her.bi.cide;dialect|ˈdaɪ.ə.lekt|di.a.lect"],
+["Stress-carrying suffixes","The suffix takes the primary stress (-ee, -eer, -ese, -ette, -esque)","refugee|ˌref.juˈdʒiː|ref.u.gee;mountaineer|ˌmaʊn.tɪˈnɪə|moun.tain.eer;Portuguese|ˌpɔː.tʃəˈgiːz|Por.tu.guese;cigarette|ˌsɪ.gəˈret|cig.a.rette;picturesque|ˌpɪk.tʃəˈresk|pic.tur.esque"],
+["Weak 2nd syllable","Stress on the 1st syllable, schwa in the 2nd","sofa|ˈsəʊ.fə|so.fa;hundred|ˈhʌn.drəd|hun.dred;sullen|ˈsʌ.lən|sul.len;circus|ˈsɜː.kəs|cir.cus;album|ˈæl.bəm|al.bum;tankard|ˈtæŋ.kəd|tan.kard;custard|ˈkʌs.təd|cus.tard;standard|ˈstæn.dəd|stan.dard;juror|ˈdʒʊə.rə|ju.ror;manor|ˈmæ.nə|man.or;longer|ˈlɒŋ.gə|long.er;eastern|ˈiː.stən|east.ern;mother|ˈmʌ.ðə|moth.er;nature|ˈneɪ.tʃə|na.ture;posture|ˈpɒs.tʃə|pos.ture;creature|ˈkriː.tʃə|crea.ture;ferrous|ˈfer.əs|fer.rous;vicious|ˈvɪ.ʃəs|vi.cious;gracious|ˈgreɪ.ʃəs|gra.cious;thorough|ˈθʌ.rə|thor.ough;borough|ˈbʌ.rə|bor.ough;saviour|ˈseɪv.jə|sav.iour;succour|ˈsʌ.kə|suc.cour;colour|ˈkʌ.lə|col.our;ballad|ˈbæ.ləd|bal.lad;Alan|ˈæ.lən|Al.an;necklace|ˈnek.ləs|neck.lace;melon|ˈme.lən|mel.on;paddock|ˈpæ.dək|pad.dock;purpose|ˈpɜː.pəs|pur.pose"],
+["Weak 2nd syllable (3 syllables)","Stress on the 1st syllable","workaday|ˈwɜː.kə.deɪ|work.a.day;customer|ˈkʌs.tə.mə|cus.tom.er;perjury|ˈpɜː.dʒə.ri|per.ju.ry;standardise|ˈstæn.də.daɪz|stan.dar.dise;wonderland|ˈwʌn.də.lænd|won.der.land;roundabout|ˈraʊn.də.baʊt|round.a.bout;pantomime|ˈpæn.tə.maɪm|pan.to.mime;venturer|ˈven.tʃə.rə|ven.tur.er;jeopardy|ˈdʒe.pə.di|jeop.ar.dy;yesterday|ˈjes.tə.deɪ|yes.ter.day"],
+["Weak 1st syllable","Schwa in the 1st syllable, stress on the 2nd","about|əˈbaʊt|a.bout;ahead|əˈhed|a.head;again|əˈgen|a.gain;obtuse|əbˈtjuːs|ob.tuse;oppose|əˈpəʊz|op.pose;offend|əˈfend|of.fend;suppose|səˈpəʊz|sup.pose;support|səˈpɔːt|sup.port;suggest|səˈdʒest|sug.gest;forget|fəˈget|for.get;forsake|fəˈseɪk|for.sake;forbid|fəˈbɪd|for.bid;perhaps|pəˈhæps|per.haps;per cent|pəˈsent|per cent;perceive|pəˈsiːv|per.ceive;survive|səˈvaɪv|sur.vive;surprise|səˈpraɪz|sur.prise;survey|səˈveɪ|sur.vey"],
+["Weak initial syllable (close front vowel)","Weak ɪ / i in the 1st syllable, stress on the 2nd","excite|ɪkˈsaɪt|ex.cite;exist|ɪgˈzɪst|ex.ist;inane|ɪˈneɪn|in.ane;device|dɪˈvaɪs|de.vice;resume|rɪˈzjuːm|re.sume;relate|rɪˈleɪt|re.late;effect|ɪˈfekt|ef.fect;ellipse|ɪˈlɪps|el.lipse"],
+["Weak final syllable","Final i is weak, stress on the 1st syllable","city|ˈsɪ.ti|ci.ty;funny|ˈfʌ.ni|fun.ny;easy|ˈiː.zi|ea.sy;busy|ˈbɪ.zi|bu.sy;many|ˈme.ni|man.y;lazy|ˈleɪ.zi|la.zy;only|ˈəʊn.li|on.ly;lady|ˈleɪ.di|la.dy"],
+["Syllabic consonants","Syllabic l and n form the weak syllable","sudden|ˈsʌ.dn̩|sud.den;bottle|ˈbɒtl̩|bot.tle;muddle|ˈmʌdl̩|mud.dle;tunnel|ˈtʌnl̩|tun.nel;wrestle|ˈresl̩|wres.tle;bottled|ˈbɒtl̩d|bot.tled;muddled|ˈmʌdl̩d|mud.dled;tunnelled|ˈtʌnl̩d|tun.nelled;wrestled|ˈresl̩d|wres.tled;bottling|ˈbɒtl̩ɪŋ|bot.tling;muddling|ˈmʌdl̩ɪŋ|mud.dling;tunnelling|ˈtʌnl̩ɪŋ|tun.nel.ling;wrestling|ˈresl̩ɪŋ|wres.tling;burden|ˈbɜːdn̩|bur.den;frighten|ˈfraɪtn̩|fright.en;listen|ˈlɪsn̩|lis.ten;burdened|ˈbɜːdn̩d|bur.dened;frightened|ˈfraɪtn̩d|fright.ened;listened|ˈlɪsn̩d|lis.tened;burdening|ˈbɜːdn̩ɪŋ|bur.den.ing;frightening|ˈfraɪtn̩ɪŋ|fright.en.ing;listening|ˈlɪsn̩ɪŋ|lis.ten.ing"],
+["Place names","Stress as marked","Shrewsbury|ˈʃrəʊz.bri|Shrews.bu.ry;Polperro|pɒlˈper.əʊ|Pol.per.ro;Aberdeen|ˌæb.əˈdiːn|Ab.er.deen;Wolverhampton|ˌwʊl.vəˈhæmp.tən|Wol.ver.hamp.ton;Aberystwyth|ˌæ.bəˈrɪst.wɪθ|Ab.e.ryst.wyth;Birmingham|ˈbɜː.mɪŋ.əm|Bir.ming.ham;Northampton|nɔːˈθæmp.tən|North.amp.ton;Dundee|dʌnˈdiː|Dun.dee;Canterbury|ˈkæn.tə.bri|Can.ter.bu.ry;Basingstoke|ˈbeɪ.zɪŋ.stəʊk|Ba.sing.stoke"],
+["Syllable division","Maximal onsets principle","students|ˈstjuː.dnts|stu.dents;morning|ˈmɔː.nɪŋ|morn.ing;extra|ˈek.strə|ex.tra;better|ˈbet.ə|bet.ter;carry|ˈkær.i|car.ry"],
+["#","Part B · Syllable structure (one syllable)"],
+["Minimum syllables, onset and coda","Single syllables, with and without onset or coda","are|ɑː;or|ɔː;err|ɜː;bar|bɑː;key|kiː;more|mɔː;am|æm;ought|ɔːt;ease|iːz;ran|ræn;sat|sæt;fill|fɪl;die|daɪ;heart|hɑːt;see|siː;bat|bæt;much|mʌtʃ;pull|pʊl"],
+["Initial clusters","Two and three consonants in the onset","sting|stɪŋ;sway|sweɪ;smoke|sməʊk;spot|spɒt;stone|stəʊn;skate|skeɪt;sphere|sfɪə;smile|smaɪl;snow|snəʊ;slam|slæm;switch|swɪtʃ;play|pleɪ;try|traɪ;quick|kwɪk;few|fjuː;plough|plaʊ;twist|twɪst;cream|kriːm;pure|pjʊə;flame|fleɪm;shrink|ʃrɪŋk;view|vjuː;thwart|θwɔːt;pew|pjuː;tune|tjuːn;cry|kraɪ;queue|kjuː;split|splɪt;stream|striːm;square|skweə;splay|spleɪ;spray|spreɪ;spew|spjuː;stray|streɪ;stew|stjuː;screw|skruː;squash|skwɒʃ;skew|skjuː"],
+["Final clusters","Two, three and four consonants in the coda","bump|bʌmp;bent|bent;bank|bæŋk;belt|belt;ask|ɑːsk;bets|bets;beds|bedz;backed|bækt;bagged|bægd;eighth|eɪtθ;axe|æks;helped|helpt;banks|bæŋks;bonds|bɒndz;twelfth|twelfθ;fifths|fɪfθs;next|nekst;lapsed|læpst;twelfths|twelfθs;prompts|prɒmpts;sixths|sɪksθs;texts|teksts;packed|pækt;dropped|drɒpt;robbed|rɒbd;rigged|rɪgd;duct|dʌkt;leapt|lept;grabbed|græbd;helps|helps;sixth|sɪksθ;thanked|θæŋkt;edged|edʒd;ranged|reɪndʒd;risks|rɪsks;reached|riːtʃt;crunched|krʌnʃt;plunged|plʌndʒd;thrones|θrəʊnz;quench|kwenʃ"],
+["Plosive + plosive across words","Only the second plosive is released","grabbed both|ˌgræbd ˈbəʊθ;liked them|ˌlaɪkt ˈðəm;hopped back|ˌhɒpt ˈbæk;looked forward|ˌlʊkt ˈfɔː.wəd;pegged down|ˌpegd ˈdaʊn;whipped cream|ˌwɪpt ˈkriːm"]
+];
+
+var ALL="All sections",REV="Review (missed words)";
+var secs={},tc={};SHEET.forEach(function(s){if(s[0]!="#")tc[s[0]]=(tc[s[0]]||0)+1});
+SHEET.forEach(function(s){if(s[0]=="#")return;var k=tc[s[0]]>1?s[0]+": "+s[1].split(" (")[0].replace("Stress on the ",""):s[0];
+secs[k]=s[2].split(";").map(function(x){var p=x.split("|");return{w:p[0],i:p[1],y:p[2]||""}})});
+var all=[];Object.keys(secs).forEach(function(k){all=all.concat(secs[k])});
+var miss={};try{miss=JSON.parse(localStorage.getItem("ipaMiss")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("ipaMiss",JSON.stringify(miss))}catch(e){}}
+var AC=null,snd=true;
+function tone(f,d,t,v){if(!snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(0.001,n+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(n+d)}catch(e){}}
+function click(){tone(1500+Math.random()*400,0.03,"square",0.07);tone(150,0.07,"triangle",0.2)}
+function bell(){tone(1568,0.7,"sine",0.2);tone(2093,0.9,"sine",0.1)}
+function thud(){tone(110,0.25,"sawtooth",0.12)}
+var $=function(i){return document.getElementById(i)};
+var sel=$("sec");[ALL,REV].concat(Object.keys(secs)).forEach(function(k){var o=document.createElement("option");o.textContent=k;sel.appendChild(o)});
+var pool=[],cur=null,ans="",n=0,shw=0;
+function mk(box,list){list.forEach(function(s){var b=document.createElement("button");b.className="k"+(s.length>2?" w":"");b.textContent=s==S?"◌"+S:s==" "?"space":s;b.onclick=function(){click();ans+=s;draw()};$(box).appendChild(b)})}
+mk("kv",["i","ɪ","e","æ","ʌ","ɒ","ʊ","u","ə","iː","ɑː","ɔː","uː","ɜː","eɪ","aɪ","ɔɪ","əʊ","aʊ","ɪə","eə","ʊə"]);
+mk("kc",["p","b","t","d","k","g","f","v","θ","ð","s","z","ʃ","ʒ","h","tʃ","dʒ","m","n","ŋ","l","r","w","j"]);
+mk("ko",["ˈ","ˌ",S," "]);
+var bs=document.createElement("button");bs.className="k w";bs.textContent="⌫";bs.onclick=function(){click();ans=ans.slice(0,-1);draw()};$("ko").appendChild(bs);
+function mc(w){var c=miss[w]||0;return c?"m"+Math.min(c,3):""}
+function pw(){$("word").className=cur?mc(cur.w):""}
+function draw(){$("ans").textContent=ans;$("msg").textContent="";pw()}
+function norm(s){return s.normalize("NFC").replace(/[.\s]/g,"").replace(/ɡ/g,"g")}
+function load(){var k=sel.value;pool=(k==ALL?all:k==REV?all.filter(function(x){return miss[x.w]}):secs[k]).slice();shuf(pool);n=0;cur=null;ans="";$("word").innerHTML="&nbsp;";$("meta").textContent=pool.length+" words";draw()}
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}}
+function nxt(){if(!pool.length){$("meta").textContent="No words here yet.";return}if(n>=pool.length){shuf(pool);n=0}cur=pool[n++];shw=0;ans="";$("word").textContent=cur.w;$("meta").textContent=n+" / "+pool.length;draw()}
+function bad(){if(cur){miss[cur.w]=(miss[cur.w]||0)+1;save();rev()}}
+function rev(){var ks=Object.keys(miss).sort(function(a,b){return miss[b]-miss[a]});$("rc").textContent=ks.length;$("rl").innerHTML="";ks.forEach(function(w){var it=all.filter(function(x){return x.w==w})[0];if(!it)return;var d=document.createElement("div");d.className=mc(w);d.innerHTML="<span></span><span class='ipa'></span>";d.children[0].textContent=w+" \u00d7"+miss[w];d.children[1].textContent=it.i;$("rl").appendChild(d)});paintList();pw()}
+$("next").onclick=function(){click();nxt()};$("reset").onclick=function(){click();ans="";draw()};
+$("check").onclick=function(){if(!cur){$("msg").textContent="Press 'Show the next word' first.";return}
+if(norm(ans)==norm(cur.i)){$("msg").textContent="✔ Correct";bell();if(miss[cur.w]&&sel.value==REV){delete miss[cur.w];save();rev()}}else{$("msg").textContent="✘ Not correct — try again";thud();bad()}};
+$("show").onclick=function(){if(!cur)return;$("msg").textContent=cur.i;if(!shw){shw=1;bad()}};
+$("say").onclick=function(){if(!cur||!window.speechSynthesis)return;var u=new SpeechSynthesisUtterance(cur.w);u.lang="en-GB";speechSynthesis.cancel();speechSynthesis.speak(u)};
+$("clr").onclick=function(){miss={};save();rev()};
+sel.onchange=load;load();
+var V=/(eɪ|aɪ|ɔɪ|əʊ|aʊ|ɪə|eə|ʊə)|(iː|ɑː|ɔː|uː|ɜː)|([ɪeæʌɒʊəiu])|([ˈˌ])/g;
+function ip(s){return s.replace(V,function(m,d,l,sh){return '<i class="'+(d?'vd':l?'vl':sh?'vs':'vk')+'">'+m+'</i>'})}
+function sy(a,b){var p=a.split('.'),q=b.replace(/([ˈˌ])/g,'.$1').replace(/\.+/g,'.').replace(/^\./,'').split('.');
+return p.map(function(x,i){return q.length==p.length&&/ˈ/.test(q[i])?'<b>'+x+'</b>':x}).join('<em>·</em>')}
+(function(){var o='';SHEET.forEach(function(s){if(s[0]=="#"){o+='<div class="part">'+s[1]+'</div>';return}
+o+='<section class="card"><h2>'+s[0]+'</h2><p>'+s[1]+'</p><div class="g">';
+s[2].split(";").forEach(function(x){var a=x.split("|");o+='<div class="wd" data-w="'+a[0]+'"><b class="t">'+a[0]+'</b><div class="p">'+ip(a[1])+'</div>'+(a[2]?'<div class="y">'+sy(a[2],a[1])+'</div>':'')+'</div>'});
+o+='</div></section>'});$("lm").innerHTML=o})();
+function paintList(){document.querySelectorAll("#lm .wd").forEach(function(e){e.className="wd "+mc(e.getAttribute("data-w"))})}
+$("lq").oninput=function(){var v=this.value.toLowerCase();document.querySelectorAll("#lm .wd").forEach(function(e){e.style.display=e.textContent.toLowerCase().indexOf(v)<0?"none":""});
+document.querySelectorAll("#lm .card").forEach(function(c){var any=false;c.querySelectorAll(".wd").forEach(function(e){if(e.style.display!="none")any=true});c.style.display=any?"":"none"})};
+function tab(l){$("qv").style.display=l?"none":"";$("lv").style.display=l?"":"none";$("tq").className="btn"+(l?"":" on");$("tl").className="btn"+(l?" on":"");if(l)paintList()}
+$("tq").onclick=function(){tab(0)};$("tl").onclick=function(){tab(1)};tab(0);paintList();
+rev();
+$("mute").onclick=function(){snd=!snd;this.textContent="Sound: "+(snd?"on":"off");click()};
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+</script></body></html>
